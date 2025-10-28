@@ -1,11 +1,12 @@
-import React, { useState } from "react";
-import { ChevronDown, Filter, Search, Heart, ShoppingCart } from "lucide-react";
+import { Filter, Heart, Search, ShoppingCart } from "lucide-react";
+import { useEffect, useState } from "react";
 
 const Products = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedSort, setSelectedSort] = useState("featured");
   const [priceRange, setPriceRange] = useState([0, 200]);
   const [showFilters, setShowFilters] = useState(true);
+  const [products, setProducts] = useState([]);
 
   const categories = ["All", "Men's", "Women's", "Accessories", "New Arrivals"];
   const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
@@ -15,110 +16,21 @@ const Products = () => {
     { name: "Gray", hex: "#9CA3AF" },
     { name: "Orange", hex: "#EA580C" },
     { name: "Blue", hex: "#3B82F6" },
-    { name: "Red", hex: "#EF4444" }
+    { name: "Red", hex: "#EF4444" },
   ];
 
-  const products = [
-    {
-      id: 1,
-      name: "Performance Running Shirt",
-      category: "Men's",
-      price: 79.99,
-      image: "from-blue-400 to-blue-600",
-      tag: "New"
-    },
-    {
-      id: 2,
-      name: "Compression Leggings",
-      category: "Women's",
-      price: 89.99,
-      image: "from-purple-400 to-purple-600",
-      tag: "Best Seller"
-    },
-    {
-      id: 3,
-      name: "Training Shorts",
-      category: "Men's",
-      price: 59.99,
-      image: "from-green-400 to-green-600",
-      tag: null
-    },
-    {
-      id: 4,
-      name: "Sports Bra",
-      category: "Women's",
-      price: 49.99,
-      image: "from-pink-400 to-pink-600",
-      tag: "New"
-    },
-    {
-      id: 5,
-      name: "Gym Bag",
-      category: "Accessories",
-      price: 69.99,
-      image: "from-gray-600 to-gray-800",
-      tag: null
-    },
-    {
-      id: 6,
-      name: "Athletic Socks (3-Pack)",
-      category: "Accessories",
-      price: 24.99,
-      image: "from-orange-400 to-orange-600",
-      tag: "Best Seller"
-    },
-    {
-      id: 7,
-      name: "Hooded Jacket",
-      category: "Men's",
-      price: 129.99,
-      image: "from-indigo-400 to-indigo-600",
-      tag: "New"
-    },
-    {
-      id: 8,
-      name: "Yoga Pants",
-      category: "Women's",
-      price: 79.99,
-      image: "from-teal-400 to-teal-600",
-      tag: null
-    },
-    {
-      id: 9,
-      name: "Tank Top",
-      category: "Women's",
-      price: 39.99,
-      image: "from-rose-400 to-rose-600",
-      tag: "Best Seller"
-    },
-    {
-      id: 10,
-      name: "Training Gloves",
-      category: "Accessories",
-      price: 34.99,
-      image: "from-slate-400 to-slate-600",
-      tag: null
-    },
-    {
-      id: 11,
-      name: "Performance Polo",
-      category: "Men's",
-      price: 94.99,
-      image: "from-cyan-400 to-cyan-600",
-      tag: "New"
-    },
-    {
-      id: 12,
-      name: "Windbreaker",
-      category: "Women's",
-      price: 119.99,
-      image: "from-amber-400 to-amber-600",
-      tag: null
-    }
-  ];
+  useEffect(() => {
+    fetch("http://localhost:5000/api/products")
+      .then((res) => res.json())
+      .then((data) => setProducts(data))
+      .catch((err) => console.error("Error fetching products:", err));
+  }, []);
 
-  const filteredProducts = products.filter(product => 
-    selectedCategory === "All" || product.category === selectedCategory
+  console.log(products);
+
+  const filteredProducts = products.filter(
+    (product) =>
+      selectedCategory === "All" || product.category === selectedCategory
   );
 
   return (
@@ -141,7 +53,10 @@ const Products = () => {
           <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
             {/* Search */}
             <div className="relative flex-1 max-w-md w-full">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+              <Search
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                size={20}
+              />
               <input
                 type="text"
                 placeholder="Search products..."
@@ -210,7 +125,9 @@ const Products = () => {
                       min="0"
                       max="200"
                       value={priceRange[1]}
-                      onChange={(e) => setPriceRange([0, parseInt(e.target.value)])}
+                      onChange={(e) =>
+                        setPriceRange([0, parseInt(e.target.value)])
+                      }
                       className="w-full"
                     />
                     <div className="flex justify-between text-sm text-gray-600">
@@ -263,11 +180,18 @@ const Products = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredProducts.map((product) => (
-                <div key={product.id} className="group bg-white rounded-xl overflow-hidden hover:shadow-xl transition">
+                <div
+                  key={product.id}
+                  className="group bg-white rounded-xl overflow-hidden hover:shadow-xl transition"
+                >
                   {/* Product Image */}
                   <div className="relative h-80 overflow-hidden">
-                    <div className={`absolute inset-0 bg-gradient-to-br ${product.image}`} />
-                    
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition"
+                    />
+
                     {/* Tag */}
                     {product.tag && (
                       <div className="absolute top-4 left-4 bg-orange-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
@@ -292,10 +216,16 @@ const Products = () => {
 
                   {/* Product Info */}
                   <div className="p-4">
-                    <p className="text-xs text-gray-500 mb-1">{product.category}</p>
-                    <h3 className="font-semibold text-lg mb-2">{product.name}</h3>
+                    <p className="text-xs text-gray-500 mb-1">
+                      {product.category}
+                    </p>
+                    <h3 className="font-semibold text-lg mb-2">
+                      {product.name}
+                    </h3>
                     <div className="flex items-center justify-between">
-                      <span className="text-xl font-bold">${product.price}</span>
+                      <span className="text-xl font-bold">
+                        LKR{product.price}
+                      </span>
                       <button className="p-2 bg-black text-white rounded-full hover:bg-orange-600 transition">
                         <ShoppingCart size={18} />
                       </button>
